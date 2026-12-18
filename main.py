@@ -55,13 +55,20 @@ def solve(chunk):
     nl = chunk.find(b"\n")
     width = len(chunk) if nl < 0 else nl
     stride = width + 1
+    s0 = chunk.find(b"S")
+    e0 = chunk.find(b"E")
+    # Adjacent S/E (many small mazes): one move, no grid needed.  A
+    # row-end/next-row-start pair differs by 2 (the LF sits between),
+    # so a difference of 1 is always a true horizontal neighbour.
+    if abs(s0 - e0) == 1 or abs(s0 - e0) == stride:
+        return 1
     # Padded flat grid: wall row, maze rows (each LF-terminated), wall row.
     g = bytearray(b"#" * stride)
     g += chunk
     g += b"\n"
     g += b"#" * stride
-    s = chunk.find(b"S") + stride
-    e = chunk.find(b"E") + stride
+    s = s0 + stride
+    e = e0 + stride
     g[s] = 1
     g[e] = 2
     fa = [s]
